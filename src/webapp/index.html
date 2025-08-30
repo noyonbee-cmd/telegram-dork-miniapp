@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dork Maker Pro</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root { color-scheme: light dark; }
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; margin:0; background: var(--tg-theme-bg-color, #111); color: var(--tg-theme-text-color, #eee); }
+    .container { max-width: 1000px; margin: 0 auto; padding: 16px; }
+    .card { background: var(--tg-theme-secondary-bg-color, #1b1b1b); border-radius: 16px; padding: 16px; box-shadow: 0 8px 24px rgba(0,0,0,.12); }
+    h1 { font-size: 20px; margin: 0 0 8px; }
+    .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    label { display: block; font-size: 13px; margin-bottom: 6px; opacity: .85; }
+    input[type="text"], input[type="number"] { width: 100%; padding: 10px 12px; border-radius: 12px; border: 1px solid rgba(255,255,255,.15); background: transparent; color: inherit; }
+    .pill { display:inline-flex; align-items:center; gap:8px; padding:8px 12px; border-radius:999px; border:1px solid rgba(255,255,255,.15); cursor:pointer; }
+    .pill input { margin:0; }
+    .btn { padding: 12px 14px; border-radius: 12px; border: none; background: var(--tg-theme-button-color, #2481cc); color: var(--tg-theme-button-text-color, #fff); cursor: pointer; font-weight: 600; }
+    .btn.secondary { background: transparent; border: 1px solid rgba(255,255,255,.2); }
+    textarea { width:100%; min-height: 300px; border-radius: 12px; padding: 10px 12px; border: 1px solid rgba(255,255,255,.15); background: transparent; color: inherit; }
+    .muted { opacity: .7; font-size: 12px; }
+    .chips { display:flex; flex-wrap: wrap; gap:8px; }
+    .footer { display:flex; gap:8px; justify-content:flex-end; margin-top: 12px; flex-wrap: wrap; }
+    .group { margin-top: 12px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <h1>Dork Maker Pro</h1>
+      <p class="muted">Build advanced, OSINT-safe search dorks. Uses platform footprints + operators. Avoids sensitive/private-data queries.</p>
+
+      <div class="row">
+        <div>
+          <label>Keyword / brand / domain</label>
+          <input id="query" type="text" placeholder="e.g., shopify shop, myntra, example.com" />
+        </div>
+        <div>
+          <label>Filetypes (optional)</label>
+          <input id="ext" type="text" placeholder="pdf,xls,csv,txt" />
+        </div>
+        <div>
+          <label>Max results</label>
+          <input id="limit" type="number" min="20" max="1000" value="400" />
+        </div>
+      </div>
+
+      <div class="group">
+        <label>Platforms</label>
+        <div class="chips" id="platforms">
+          <label class="pill"><input type="checkbox" value="generic" checked> Generic</label>
+          <label class="pill"><input type="checkbox" value="shopify" checked> Shopify</label>
+          <label class="pill"><input type="checkbox" value="shoplazza"> Shoplazza</label>
+          <label class="pill"><input type="checkbox" value="woocommerce" checked> WooCommerce</label>
+          <label class="pill"><input type="checkbox" value="magento"> Magento</label>
+          <label class="pill"><input type="checkbox" value="opencart"> OpenCart</label>
+          <label class="pill"><input type="checkbox" value="bigcommerce"> BigCommerce</label>
+          <label class="pill"><input type="checkbox" value="prestashop"> PrestaShop</label>
+          <label class="pill"><input type="checkbox" value="wix"> Wix</label>
+          <label class="pill"><input type="checkbox" value="squarespace"> Squarespace</label>
+          <label class="pill"><input type="checkbox" value="weebly"> Weebly</label>
+          <label class="pill"><input type="checkbox" value="ecwid"> Ecwid</label>
+          <label class="pill"><input type="checkbox" value="vtex"> VTEX</label>
+          <label class="pill"><input type="checkbox" value="sfcc"> SFCC</label>
+          <label class="pill"><input type="checkbox" value="shopline"> Shopline</label>
+        </div>
+      </div>
+
+      <div class="group">
+        <label>Operators</label>
+        <div class="chips">
+          <label class="pill"><input type="checkbox" id="op_quotes" checked> "quotes"</label>
+          <label class="pill"><input type="checkbox" id="op_inurl" checked> inurl:</label>
+          <label class="pill"><input type="checkbox" id="op_intitle" checked> intitle:</label>
+          <label class="pill"><input type="checkbox" id="op_intext"> intext:</label>
+          <label class="pill"><input type="checkbox" id="op_site" checked> site:</label>
+          <label class="pill"><input type="checkbox" id="op_starSub"> site:*.domain</label>
+          <label class="pill"><input type="checkbox" id="op_or"> OR groups</label>
+          <label class="pill"><input type="checkbox" id="op_excl" checked> Exclude admin/cart</label>
+          <label class="pill"><input type="checkbox" id="op_cache"> cache:/related:</label>
+        </div>
+      </div>
+
+      <div class="group">
+        <label>Extras</label>
+        <div class="chips">
+          <label class="pill"><input type="checkbox" id="ex_indexof"> "index of"</label>
+          <label class="pill"><input type="checkbox" id="ex_sitemap" checked> sitemap.xml / robots.txt</label>
+          <label class="pill"><input type="checkbox" id="ex_aggr"> Aggressive combos</label>
+        </div>
+      </div>
+
+      <div class="footer">
+        <button class="btn secondary" id="btn_clear">Clear</button>
+        <button class="btn" id="btn_generate">Generate</button>
+      </div>
+
+      <label style="margin-top:12px;">Results</label>
+      <textarea id="output" readonly placeholder="Generated dorks will appear here..."></textarea>
+      <div class="footer">
+        <button class="btn secondary" id="btn_copy">Copy</button>
+        <button class="btn" id="btn_send">Send to chat</button>
+      </div>
+    </div>
+  </div>
+
+<script type="module">
+const tg = window.Telegram?.WebApp;
+if (tg) tg.expand();
+
+const $ = (s) => document.querySelector(s);
+function getCheckedValues(nodeList) {
+  return Array.from(nodeList).filter(n => n.checked).map(n => n.value);
+}
+function toast(msg) {
+  if (tg) tg.showPopup({ title: 'Dork Maker Pro', message: msg, buttons: [{type:'ok'}] });
+  else alert(msg);
+}
+
+$('#btn_clear').onclick = () => {
+  $('#query').value = '';
+  $('#ext').value = '';
+  $('#limit').value = 400;
+  for (const cb of document.querySelectorAll('input[type=checkbox]')) cb.checked = false;
+  // default some
+  $('#op_quotes').checked = true;
+  $('#op_inurl').checked = true;
+  $('#op_intitle').checked = true;
+  $('#op_site').checked = true;
+  $('#op_excl').checked = true;
+  $('#ex_sitemap').checked = true;
+  document.querySelector('#platforms input[value="generic"]').checked = true;
+  document.querySelector('#platforms input[value="shopify"]').checked = true;
+  document.querySelector('#platforms input[value="woocommerce"]').checked = true;
+  $('#output').value = '';
+};
+
+$('#btn_generate').onclick = async () => {
+  const query = $('#query').value.trim();
+  if (!query) return toast('Type a keyword, brand, or domain');
+  const platforms = getCheckedValues(document.querySelectorAll('#platforms input[type=checkbox]'));
+  const operators = {
+    quotes: $('#op_quotes').checked,
+    inurl: $('#op_inurl').checked,
+    intitle: $('#op_intitle').checked,
+    intext: $('#op_intext').checked,
+    site: $('#op_site').checked ? true : '',
+    starSubdomain: $('#op_starSub').checked,
+    orGroups: $('#op_or').checked,
+    excludeAdmin: $('#op_excl').checked,
+    cacheRelated: $('#op_cache').checked
+  };
+  const extras = {
+    indexOf: $('#ex_indexof').checked,
+    sitemapRobots: $('#ex_sitemap').checked,
+    cacheRelated: $('#op_cache').checked,
+    ext: $('#ext').value.split(',').map(s => s.trim()).filter(Boolean)
+  };
+  const aggressive = $('#ex_aggr').checked;
+  const limit = parseInt($('#limit').value || '400', 10);
+
+  const res = await fetch('/api/generate', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ query, platforms, operators, extras, aggressive, limit })
+  }).then(r => r.json()).catch(() => ({ ok:false }));
+
+  if (!res.ok) return toast('Failed to generate.');
+  $('#output').value = res.list.join('\n');
+  toast(`Generated ${res.count} queries`);
+};
+
+$('#btn_copy').onclick = async () => {
+  const val = $('#output').value;
+  if (!val) return toast('Nothing to copy');
+  await navigator.clipboard.writeText(val);
+  toast('Copied to clipboard');
+};
+
+$('#btn_send').onclick = async () => {
+  if (!tg) return toast('Open inside Telegram to send');
+  const text = $('#output').value.slice(0, 3900) || 'No results';
+  tg.sendData(text);
+  tg.close();
+};
+</script>
+</body>
+</html>
